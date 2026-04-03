@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Media Downloader Pro | 1080p MP4 & 320kbps MP3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-gradient-light: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-gradient-dark: linear-gradient(135deg, #1e1e2f 0%, #2a1b3d 100%);
+            --card-bg-light: rgba(255, 255, 255, 0.85);
+            --card-bg-dark: rgba(30, 30, 46, 0.85);
+            --text-light: #1e1e2f;
+            --text-dark: #f0f0f0;
+            --input-bg-light: rgba(255, 255, 255, 0.9);
+            --input-bg-dark: rgba(50, 50, 70, 0.9);
+            --border-light: rgba(255, 255, 255, 0.3);
+            --border-dark: rgba(255, 255, 255, 0.1);
+            --shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+            --accent: #667eea;
+            --accent-hover: #5a67d8;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s ease, color 0.2s ease;
+        }
+
+        body.light {
+            background: var(--bg-gradient-light);
+            color: var(--text-light);
+        }
+
+        body.dark {
+            background: var(--bg-gradient-dark);
+            color: var(--text-dark);
+        }
+
+        /* Glass card */
+        .container {
+            max-width: 600px;
+            width: 100%;
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.light .container {
+            background: var(--card-bg-light);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        body.dark .container {
+            background: var(--card-bg-dark);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #b583ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            opacity: 0.8;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 3rem;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Form elements */
+        input, select, button {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 8px 0;
+            border-radius: 1.5rem;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        body.light input, body.light select {
+            background: var(--input-bg-light);
+            border-color: var(--border-light);
+            color: #1e1e2f;
+        }
+
+        body.dark input, body.dark select {
+            background: var(--input-bg-dark);
+            border-color: var(--border-dark);
+            color: #f0f0f0;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin-top: 1rem;
+            letter-spacing: 0.3px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Quality options */
+        .quality-option {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 1.5rem;
+            padding: 0.8rem 1rem;
+            margin: 10px 0;
+            display: none;
+            transition: all 0.2s;
+        }
+
+        body.dark .quality-option {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .quality-option label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* Result box */
+        .result {
+            margin-top: 1.8rem;
+            padding: 1rem 1.2rem;
+            border-radius: 1.2rem;
+            text-align: center;
+            font-weight: 500;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s;
+            display: none;
+            word-break: break-word;
+        }
+
+        .result.success {
+            background: rgba(46, 204, 113, 0.2);
+            border-left: 4px solid #2ecc71;
+            color: #2ecc71;
+        }
+
+        .result.error {
+            background: rgba(231, 76, 60, 0.2);
+            border-left: 4px solid #e74c3c;
+            color: #e74c3c;
+        }
+
+        .result.info {
+            background: rgba(102, 126, 234, 0.2);
+            border-left: 4px solid #667eea;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dotted transparent;
+            transition: 0.2s;
+        }
+
+        a:hover {
+            border-bottom-color: #667eea;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            input, select, button {
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body class="light">
+<div class="container">
+    <div class="header">
+        <h1>📥 Media Downloader Pro</h1>
+        <button class="theme-toggle" id="themeToggle" aria-label="Dark/Light mode">🌙</button>
+    </div>
+    <div class="sub">🎬 1080p MP4 Video • 🎵 320kbps MP3 Audio</div>
+
+    <form id="downloadForm">
+        <input type="text" id="url" placeholder="Paste video URL (YouTube, Instagram, Facebook...)" required>
+
+        <select id="type">
+            <option value="video">🎬 Video (MP4)</option>
+            <option value="audio">🎵 Audio (MP3)</option>
+        </select>
+
+        <!-- Video quality options -->
+        <div id="videoQualityDiv" class="quality-option">
+            <label>📺 Video Quality</label>
+            <select id="videoQuality">
+                <option value="1080p">1080p (Full HD) – MP4</option>
+                <option value="best">Best available (4K/2K) – MP4</option>
+            </select>
+        </div>
+
+        <!-- Audio quality options -->
+        <div id="audioQualityDiv" class="quality-option">
+            <label>🎧 Audio Bitrate</label>
+            <select id="audioQuality">
+                <option value="320">320 kbps (Highest) – MP3</option>
+                <option value="192">192 kbps – MP3</option>
+                <option value="128">128 kbps – MP3</option>
+            </select>
+        </div>
+
+        <button type="submit">⬇️ Download Now</button>
+    </form>
+
+    <div id="result" class="result"></div>
+    <footer>Supports 1000+ sites • Powered by yt-dlp & FFmpeg</footer>
+</div>
+
+<script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+
+    function setTheme(theme) {
+        if (theme === 'dark') {
+            body.classList.remove('light');
+            body.classList.add('dark');
+            themeToggle.innerHTML = '☀️';
+            localStorage.setItem('theme', 'dark');
+        } else {
+            body.classList.remove('dark');
+            body.classList.add('light');
+            themeToggle.innerHTML = '🌙';
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') setTheme('dark');
+    else if (savedTheme === 'light') setTheme('light');
+    else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setTheme(prefersDark ? 'dark' : 'light');
+    }
+
+    themeToggle.addEventListener('click', () => {
+        const isDark = body.classList.contains('dark');
+        setTheme(isDark ? 'light' : 'dark');
+    });
+
+    // DOM elements
+    const typeSelect = document.getElementById('type');
+    const videoDiv = document.getElementById('videoQualityDiv');
+    const audioDiv = document.getElementById('audioQualityDiv');
+    const form = document.getElementById('downloadForm');
+    const resultDiv = document.getElementById('result');
+    const urlInput = document.getElementById('url');
+
+    function toggleQuality() {
+        if (typeSelect.value === 'video') {
+            videoDiv.style.display = 'block';
+            audioDiv.style.display = 'none';
+        } else {
+            videoDiv.style.display = 'none';
+            audioDiv.style.display = 'block';
+        }
+    }
+    typeSelect.addEventListener('change', toggleQuality);
+    toggleQuality(); // initial
+
+    function showResult(message, type = 'info') {
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = message;
+        resultDiv.className = `result ${type}`;
+        if (type === 'error') {
+            resultDiv.style.background = 'rgba(231, 76, 60, 0.15)';
+        } else if (type === 'success') {
+            resultDiv.style.background = 'rgba(46, 204, 113, 0.15)';
+        } else {
+            resultDiv.style.background = 'rgba(102, 126, 234, 0.15)';
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const url = urlInput.value.trim();
+        if (!url) {
+            showResult('❌ Please enter a valid URL', 'error');
+            return;
+        }
+
+        const type = typeSelect.value;
+        let quality;
+        if (type === 'video') {
+            quality = document.getElementById('videoQuality').value;
+        } else {
+            quality = document.getElementById('audioQuality').value;
+        }
+
+        // Show loading
+        showResult('<span class="loading-spinner"></span> Processing, please wait... (this may take a few seconds)', 'info');
+
+        const formData = new FormData();
+        formData.append('url', url);
+        formData.append('type', type);
+        formData.append('quality', quality);
+
+        try {
+            const response = await fetch('/download', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                showResult(`✅ Download complete! <a href="/get_file/${encodeURIComponent(data.file)}">Click here to save file</a>`, 'success');
+            } else {
+                let errorMsg = data.error || 'Unknown error';
+                if (errorMsg.includes('ffmpeg')) errorMsg += ' — Make sure FFmpeg is installed.';
+                showResult(`❌ Error: ${errorMsg}`, 'error');
+            }
+        } catch (err) {
+            showResult(`❌ Network error: ${err.message}. Check if server is running.`, 'error');
+        }
+    });
+</script>
+</body>
+</html>
